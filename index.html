@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mi DashBorad de Notas</title>
+    <style>
+        body { background-color: rgba(58, 47, 203, 0.303); font-family: Arial, sans-serif; max-width:  600px; margin: 40px auto; padding: 20px; }
+        .form-group { margin-bottom: 15px; }
+        input, textarea {width: 100%; padding: 8px; box-sizing: border-box; }
+        button { background-color: #007bff; color: rgb(246, 246, 246); padding: 10px 15px; border: none; cursor: pointer; }
+        /* estilos css*/
+        .card { 
+            background-color: white; 
+            border-radius: 8px; 
+            padding: 15px; 
+            margin-top: 15px; 
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        </style>
+        </head>
+        <body>
+
+            <h2>AÑADIR NUEVA NOTA</h2>
+            <div class="form-group">
+                <input type="text" id="titulo" placeholder="Título">
+            </div>
+            <div class="form-group">
+                <textarea id="contenido" placeholder="Contenido"></textarea>
+            </div>
+            <div class="form-group"> 
+                <input type="text" id="categoria" placeholder="categoria"> 
+            </div>
+            <button onclick="crearNota()">Guardar Nota</button>
+            
+            <h2>Mis Notas</h2>
+            <div id="lista-notas"></div>
+
+            <script>
+                const API_URL = "http://127.0.0.1:8000/notas/";
+
+                // Función para obtener y mostrar las notas
+                async function cargarNotas(){
+                    const res = await fetch(API_URL);
+                    const notas = await res.json();
+
+                    const contenedor = document.getElementById("lista-notas");
+                    contenedor.innerHTML = "";
+                    notas.forEach(nota => {
+                    contenedor.innerHTML += `
+                    <div class="card">
+                    <h3>${nota.titulo} <small>(${nota.categoria})</small></h3>
+                    <p>${nota.contenido}</p>
+                    <button onclick="eliminarNota(${nota.id})" style="background-color: #dc3545; margin-top: 10px;">Eliminar</button>
+                    </div>
+                `;
+    });
+
+                }
+
+                // Función para enviar una nueva nita al backend
+                async function crearNota(){
+                    const titulo = document.getElementById("titulo").value;
+                    const contenido = document.getElementById("contenido").value;
+                    const categoria = document.getElementById("categoria").value;
+
+                    await fetch(API_URL, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ titulo, contenido, categoria })
+                        
+                    });
+
+                    document.getElementById("titulo").value = "";
+                    document.getElementById("contenido").value = "";
+                    document.getElementById("categoria").value = "";
+
+                    cargarNotas();
+                }
+
+                // Cargar notas al abrir la página
+                cargarNotas();
+
+                // Boton para eliminar notas
+                async function eliminarNota(id) {
+                await fetch(`${API_URL}${id}`, {
+                method: "DELETE"
+    });
+    // Volvemos a cargar las notas para refrescar la lista en pantalla
+    cargarNotas();
+}
+            </script>
+        </body>
+        </html>
